@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odd = Stop, Even = Go!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        #number {
+            font-size: 120px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+
+        #number:hover {
+            transform: scale(1.1);
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 24px;
+            opacity: 0.9;
+        }
+
+        .stopped {
+            color: #ff6b6b;
+        }
+
+        .running {
+            color: #51cf66;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="number">?</div>
+        <div class="status" id="status">Click to start!</div>
+    </div>
+
+    <script>
+        const numberEl = document.getElementById('number');
+        const statusEl = document.getElementById('status');
+
+        let intervalId = null;
+        let isRunning = false;
+
+        function getRandomNumber() {
+            return Math.floor(Math.random() * 1000) + 1; // 1 to 1000
+        }
+
+        function updateNumber() {
+            const num = getRandomNumber();
+            numberEl.textContent = num;
+
+            // Color hint
+            if (num % 2 === 0) {
+                numberEl.style.color = '#51cf66'; // green for even
+            } else {
+                numberEl.style.color = '#ff6b6b'; // red for odd
+            }
+        }
+
+        function startSpinning() {
+            if (isRunning) return;
+            isRunning = true;
+            statusEl.textContent = "SPINNING... (click an even number to continue)";
+            statusEl.className = "status running";
+            intervalId = setInterval(updateNumber, 80); // fast spin
+            updateNumber();
+        }
+
+        function stopSpinning() {
+            if (!isRunning) return;
+            isRunning = false;
+            clearInterval(intervalId);
+            const current = parseInt(numberEl.textContent);
+            statusEl.textContent = `STOPPED on ${current} (odd!) → Click an even number to spin again`;
+            statusEl.className = "status stopped";
+        }
+
+        numberEl.addEventListener('click', () => {
+            const current = parseInt(numberEl.textContent);
+
+            if (isNaN(current)) {
+                // First click
+                startSpinning();
+                return;
+            }
+
+            if (current % 2 === 1) {
+                // Odd → stop
+                stopSpinning();
+            } else {
+                // Even → start/resume
+                startSpinning();
+            }
+        });
+
+        // Initial state
+        numberEl.textContent = '?';
+    </script>
+</body>
+
+</html>
